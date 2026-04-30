@@ -1,0 +1,225 @@
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">時短コスパ計算機 — 時間・金額・人数からコスパを計算し、備考付きで保存できます</h2>
+
+<div style="padding:1.5rem 0;">
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:1.5rem;">
+
+    <div>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 6px;">短縮時間</p>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input type="number" id="hours" min="0" value="0" style="width:64px;font-size:18px;font-weight:500;" oninput="calc()" />
+        <span style="font-size:13px;color:var(--color-text-secondary);">時間</span>
+        <input type="number" id="mins" min="0" value="30" style="width:64px;font-size:18px;font-weight:500;" oninput="calc()" />
+        <span style="font-size:13px;color:var(--color-text-secondary);">分</span>
+      </div>
+    </div>
+
+    <div>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 6px;">合計金額（円）</p>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input type="number" id="amount" min="0" value="3000" style="width:110px;font-size:18px;font-weight:500;" oninput="calc()" />
+        <span style="font-size:13px;color:var(--color-text-secondary);">円</span>
+      </div>
+    </div>
+
+    <div>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 6px;">人数</p>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button onclick="changeCount(-1)" style="width:32px;height:32px;font-size:16px;padding:0;display:flex;align-items:center;justify-content:center;">−</button>
+        <span id="count-display" style="font-size:20px;font-weight:500;min-width:28px;text-align:center;">2</span>
+        <button onclick="changeCount(1)" style="width:32px;height:32px;font-size:16px;padding:0;display:flex;align-items:center;justify-content:center;">＋</button>
+        <span style="font-size:13px;color:var(--color-text-secondary);">人</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="border-top:0.5px solid var(--color-border-tertiary);padding-top:1.25rem;margin-bottom:1.25rem;">
+    <p style="font-size:12px;color:var(--color-text-secondary);margin:0 0 2px;">1人あたりの負担</p>
+    <p id="per-person" style="font-size:18px;font-weight:500;margin:0 0 12px;color:var(--color-text-secondary);">1,500 円</p>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 4px;">1時間あたりのコスト（1人あたり）</p>
+    <div style="display:flex;align-items:baseline;gap:6px;">
+      <span id="result" style="font-size:40px;font-weight:500;color:var(--color-text-primary);">3,000</span>
+      <span style="font-size:18px;color:var(--color-text-secondary);">円 / 時間</span>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.5rem;">
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.875rem;">
+      <p style="font-size:12px;color:var(--color-text-secondary);margin:0 0 3px;">時給換算</p>
+      <p id="wage-label" style="font-size:14px;font-weight:500;margin:0;color:var(--color-text-primary);">—</p>
+    </div>
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.875rem;">
+      <p style="font-size:12px;color:var(--color-text-secondary);margin:0 0 3px;">1分あたり</p>
+      <p id="per-min" style="font-size:14px;font-weight:500;margin:0;color:var(--color-text-primary);">—</p>
+    </div>
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.875rem;">
+      <p style="font-size:12px;color:var(--color-text-secondary);margin:0 0 3px;">10時間で</p>
+      <p id="ten-hours" style="font-size:14px;font-weight:500;margin:0;color:var(--color-text-primary);">—</p>
+    </div>
+  </div>
+
+  <div id="verdict" style="margin-bottom:1.5rem;border-radius:var(--border-radius-md);padding:.75rem 1rem;font-size:14px;display:none;"></div>
+
+  <div style="border-top:0.5px solid var(--color-border-tertiary);padding-top:1.25rem;margin-bottom:1.5rem;">
+    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 6px;">備考</p>
+    <textarea id="memo" rows="3" placeholder="メモを入力…" style="width:100%;font-size:14px;resize:vertical;box-sizing:border-box;"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button onclick="saveEntry()" style="font-size:13px;padding:6px 16px;">保存する</button>
+      <span id="save-msg" style="font-size:13px;color:var(--color-text-success);align-self:center;opacity:0;transition:opacity .3s;">保存しました</span>
+    </div>
+  </div>
+
+  <div id="history-wrap" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <p style="font-size:13px;color:var(--color-text-secondary);margin:0;">保存済み履歴</p>
+      <button onclick="clearAll()" style="font-size:12px;padding:4px 10px;color:var(--color-text-danger);border-color:var(--color-border-danger);">すべて削除</button>
+    </div>
+    <div id="history-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+</div>
+
+<script>
+let count = 2;
+let entries = [];
+
+try { entries = JSON.parse(localStorage.getItem('cospa_entries') || '[]'); } catch(e) {}
+
+function saveToStorage() {
+  try { localStorage.setItem('cospa_entries', JSON.stringify(entries)); } catch(e) {}
+}
+
+function changeCount(d) {
+  count = Math.max(1, count + d);
+  document.getElementById('count-display').textContent = count;
+  calc();
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('ja-JP'); }
+
+function totalMins() {
+  const h = parseFloat(document.getElementById('hours').value) || 0;
+  const m = parseFloat(document.getElementById('mins').value) || 0;
+  return h * 60 + m;
+}
+
+function calc() {
+  const mins = totalMins();
+  const total = parseFloat(document.getElementById('amount').value);
+  const resultEl = document.getElementById('result');
+  const verdictEl = document.getElementById('verdict');
+
+  if (!mins || mins <= 0 || isNaN(total) || total < 0) {
+    resultEl.textContent = '—';
+    document.getElementById('per-person').textContent = '— 円';
+    document.getElementById('wage-label').textContent = '—';
+    document.getElementById('per-min').textContent = '—';
+    document.getElementById('ten-hours').textContent = '—';
+    verdictEl.style.display = 'none';
+    return;
+  }
+
+  const share = total / count;
+  const perHour = (share / mins) * 60;
+  const perMin = share / mins;
+  const tenH = perHour * 10;
+
+  document.getElementById('per-person').textContent = fmt(share) + ' 円';
+  resultEl.textContent = fmt(perHour);
+  document.getElementById('per-min').textContent = fmt(perMin) + ' 円';
+  document.getElementById('ten-hours').textContent = fmt(tenH) + ' 円';
+
+  if (perHour >= 3000) document.getElementById('wage-label').textContent = '高め（3,000円+）';
+  else if (perHour >= 1500) document.getElementById('wage-label').textContent = '一般的（1,500〜3,000円）';
+  else if (perHour >= 1000) document.getElementById('wage-label').textContent = 'やや安め（〜1,500円）';
+  else document.getElementById('wage-label').textContent = '割安（〜1,000円）';
+
+  verdictEl.style.display = 'block';
+  if (perHour < 1055) {
+    verdictEl.style.background = 'var(--color-background-success)';
+    verdictEl.style.color = 'var(--color-text-success)';
+    verdictEl.textContent = '最低賃金（約1,055円/h）より安くなっています。かなりコスパが良いです！';
+  } else if (perHour < 2000) {
+    verdictEl.style.background = 'var(--color-background-info)';
+    verdictEl.style.color = 'var(--color-text-info)';
+    verdictEl.textContent = '一般的な時給水準。サービスや商品の価値次第で判断しましょう。';
+  } else if (perHour < 5000) {
+    verdictEl.style.background = 'var(--color-background-warning)';
+    verdictEl.style.color = 'var(--color-text-warning)';
+    verdictEl.textContent = '時給換算でやや高め。本当に必要か検討を。';
+  } else {
+    verdictEl.style.background = 'var(--color-background-danger)';
+    verdictEl.style.color = 'var(--color-text-danger)';
+    verdictEl.textContent = '時給換算でかなり高額です。費用対効果をよく考えてみてください。';
+  }
+}
+
+function saveEntry() {
+  const mins = totalMins();
+  const total = parseFloat(document.getElementById('amount').value);
+  if (!mins || mins <= 0 || isNaN(total)) return;
+
+  const share = total / count;
+  const perHour = Math.round((share / mins) * 60);
+  const h = parseFloat(document.getElementById('hours').value) || 0;
+  const m = parseFloat(document.getElementById('mins').value) || 0;
+  const timeLabel = (h > 0 ? h + '時間' : '') + (m > 0 ? m + '分' : '');
+  const memo = document.getElementById('memo').value.trim();
+
+  const entry = {
+    id: Date.now(),
+    time: timeLabel,
+    amount: fmt(total),
+    share: fmt(share),
+    perHour: fmt(perHour),
+    count,
+    memo,
+    date: new Date().toLocaleDateString('ja-JP')
+  };
+
+  entries.unshift(entry);
+  saveToStorage();
+  renderHistory();
+
+  const msg = document.getElementById('save-msg');
+  msg.style.opacity = '1';
+  setTimeout(() => msg.style.opacity = '0', 2000);
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  saveToStorage();
+  renderHistory();
+}
+
+function clearAll() {
+  if (!confirm('すべての履歴を削除しますか？')) return;
+  entries = [];
+  saveToStorage();
+  renderHistory();
+}
+
+function renderHistory() {
+  const wrap = document.getElementById('history-wrap');
+  const list = document.getElementById('history-list');
+  if (entries.length === 0) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  list.innerHTML = entries.map(e => `
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.875rem;position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 2px;">${e.date} ／ ${e.time} ／ ${e.amount}円 ／ ${e.count}人</p>
+          <p style="font-size:16px;font-weight:500;margin:0 0 2px;color:var(--color-text-primary);">${e.perHour} 円 / 時間 <span style="font-size:13px;font-weight:400;color:var(--color-text-secondary);">（1人: ${e.share}円）</span></p>
+          ${e.memo ? `<p style="font-size:13px;color:var(--color-text-secondary);margin:4px 0 0;white-space:pre-wrap;">${e.memo}</p>` : ''}
+        </div>
+        <button onclick="deleteEntry(${e.id})" style="font-size:12px;padding:3px 8px;flex-shrink:0;color:var(--color-text-secondary);">削除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+calc();
+renderHistory();
+</script>
